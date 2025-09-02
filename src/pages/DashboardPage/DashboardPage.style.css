@@ -1,0 +1,120 @@
+.card-header {
+    font-weight: 500;
+    color: #6b6b6b;
+}
+
+.card-body-header {
+    font-weight: 500;
+    color: #aaaaaa;
+    padding: 2rem 0 1rem 0;
+}
+
+.legend-color {
+    width: 21px;
+    height: 21px;
+    border-radius: 2px;
+    cursor: pointer;
+}
+
+.card-body {
+    width: 100%;
+    height: 100%;
+}
+
+.card-body-content {
+    min-height: 350px;
+    overflow-x: auto;
+}
+
+.dashboardContainer {
+    width: 100%;
+}
+
+.dashboardItem {
+    flex-grow: 1;
+}
+
+.box-color-label {
+    width: 13px;
+    height: 13px;
+    border-radius: 2px;
+    cursor: pointer;
+    margin-left: 6px;
+}
+
+.status-miss {
+    background-color: #ffcccc;
+    color: #ff0000;
+}
+
+.status-success {
+    background-color: #ccffcc;
+    color: #008000;
+}
+
+.ag-theme-quartz {
+    --ag-header-background-color: rgba(242, 242, 242, 1) !important;
+    --ag-font-size: 14px !important;
+    --ag-font-family: Prompt !important;
+    --ag-border-radius: 0px !important;
+    --ag-wrapper-border-radius: 0px !important;
+    --ag-borders: solid 1px !important;
+    --ag-border-color: rgba(0, 0, 0, 0.12);
+}
+
+.ag-root-wrapper {
+    border-radius: 0 0 8px 8px !important;
+    border-top: none !important;
+}
+
+.toolbar-search-input-container {
+    position: relative;
+}
+
+.toolbar-search-input {
+    width: 100%;
+    line-height: 1.5;
+    border: none;
+    padding: 0.25rem 0.625rem;
+    font-size: 14px;
+    font-family: Prompt;
+    background: none;
+    background-image: url("/src/assets/icons/m-search.svg");
+    background-repeat: no-repeat;
+    background-position: right center;
+    background-size: 20px;
+    padding-right: 30px;
+}
+
+.toolbar-search-input:focus {
+    outline: none;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.react-datepicker__view-calendar-icon input {
+    background-color: white;
+    border-radius: 4px;
+    cursor: pointer;
+    border: 1px solid #c4c4c4;
+    height: 40px;
+    width: 100%;
+}
+
+.react-datepicker__input-container {
+    display: flex !important;
+    align-items: center;
+}
+
+.react-datepicker-wrapper {
+    width: 100%;
+    display: flex;
+}
+
+.highlight-row {
+    background-color: #ffff99 !important; /* Light yellow background */
+    color: #333 !important; /* Dark text color */
+    font-weight: bold !important; /* Bold text */
+    transition:
+        background-color 0.3s ease,
+        color 0.3s ease; /* Smooth transition for color changes */
+}

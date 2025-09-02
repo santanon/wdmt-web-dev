@@ -1,0 +1,10 @@
+/* HomePage.css */
+.iframeStyle {
+    border: 0;
+    min-height: 80vh; /* Adjust based on your needs */
+  }
+  
+  .skeletonContainer {
+    margin-top: -20%; /* Example adjustment for your skeleton */
+  }
+  

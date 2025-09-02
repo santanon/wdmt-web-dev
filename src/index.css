@@ -1,0 +1,39 @@
+@import url("https://fonts.googleapis.com/css2?family=Prompt:wght@100;200;300;400;500;600;700;800&display=swap");
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: Prompt;
+    color: #475467;
+  }
+}
+
+@layer components {
+  .input-n-selector__size {
+    @apply px-3 h-[40px] w-[240px];
+  }
+
+  .input-n-selector__border {
+    @apply border border-[#D0D5DD] rounded-md;
+  }
+
+  .input-n-selector__shadow {
+    @apply shadow-sm;
+  }
+
+  .input-n-selector__invisible_bg {
+    @apply absolute left-0 top-0 w-full h-full;
+  }
+
+  .hide-scroll-bar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer utilities {
+  .swal2-container {
+    @apply -z-50;
+  }
+}

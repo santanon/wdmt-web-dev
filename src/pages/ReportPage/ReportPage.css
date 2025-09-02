@@ -1,0 +1,36 @@
+.MuiBox-root{
+    overflow-x: hidden;
+}
+
+.section-body{
+    margin-bottom: 3rem;
+}
+.section-body__table{
+    margin-bottom: 2rem;
+}
+.groupData{
+    margin-top: 3rem;
+}
+.titleHead{
+    margin-bottom: 1rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+.titleHead span{
+    font-size: 1.125rem;
+}
+.css-1t1sby3-MuiDrawer-docked + .MuiBox-root .box-right{
+    max-width: calc(100vw - 330px);
+    transition: all 0.3s ease-in-out;
+}
+.css-16jwpge-MuiDrawer-docked + .MuiBox-root .box-right{
+    max-width: calc(100vw - 115px);
+    transition: all 0.3s ease-in-out;
+}
+/*.table--scroll table thead tr th{
+    min-width: 170px;
+}
+
+.table--scroll table tbody tr td{
+    white-space: normal;
+} */

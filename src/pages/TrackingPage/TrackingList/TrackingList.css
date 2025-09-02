@@ -1,0 +1,21 @@
+.skeleton-container {
+    margin-top: -10rem;
+  }
+  
+  .vehicles-container {
+    margin-top: 1rem;
+    overflow-y: scroll;
+    overflow-x: unset;
+  }
+  
+  .vehicle-item {
+    width: 16.666%; /* Equivalent to w-1/6 */
+    min-width: 340px;
+  }
+  
+  .vehicle-stack {
+    height: calc(95.5vh - 225px);
+    overflow: hidden;
+    overflow-y: scroll;
+    padding-right: 0.25rem; /* Adjust as needed */
+  }

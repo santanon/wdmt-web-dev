@@ -1,0 +1,225 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import {
+  Divider,
+  Paper,
+  Skeleton,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TablePagination,
+  TableRow,
+} from "@mui/material";
+import Label from "components/components/label/Label";
+import FilterReport from "./FilterReport";
+import { getLang, getUserInfoKey } from "shared/util/localstorageUtil";
+import { useState } from "react";
+import { AlertWarning } from "shared/services/alertService";
+import {
+  forceDecimalPoints,
+  formatDateTime2,
+} from "shared/util/format";
+import { useTranslation } from "react-i18next";
+import { axiosBaseInstance } from "shared/services/axiosService";
+import { exportExcel, exportPDF } from "./reportUtil";
+
+export default function SwipingDriverLicenseReportPage() {
+  const { t } = useTranslation();
+  const [pageProp, setPageProp] = useState({
+    page: 0,
+    size: 100,
+  });
+
+  const [rows, setRows] = useState<any[]>([]);
+  const [inputVal, setInputVal] = useState();
+
+  const [isNoData, setIsNoData] = useState(false);
+  const [fetching, setFetching] = useState(false);
+  const [fetchingBase64, setFetchingBase64] = useState(false);
+
+  const handleChangePage = (
+    event: React.MouseEvent<HTMLButtonElement> | null,
+    newPage: number
+  ) => {
+    event?.preventDefault();
+
+    if (rows?.length < pageProp.size && newPage > pageProp.page) {
+      return;
+    }
+    setPageProp((preVal: any) => ({ ...preVal, page: newPage }));
+    search(inputVal, newPage);
+  };
+
+  const handleChangeRowsPerPage = (
+    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    event?.preventDefault();
+    setPageProp((preVal: any) => ({
+      ...preVal,
+      page: 0,
+      size: parseInt(event.target.value, 10),
+    }));
+    search(inputVal);
+  };
+
+  const search = async (
+    val: any,
+    page = pageProp.page,
+    size = pageProp.size
+  ) => {
+    setInputVal(val);
+    setIsNoData(false);
+    setFetching(true);
+    try {
+      const profileId = getUserInfoKey("profileId");
+      const res: any = await axiosBaseInstance.post(
+        `${
+          import.meta.env.VITE_BASE_URL
+        }/api/v1/report/driverlicense/${profileId}?fleetId=${
+          val?.fleetId !== "0" ? val?.fleetId : ""
+        }&customerId=${
+          val?.customerId ?? ""
+        }&lan=${getLang()}&page=${page}&size=${size}`,
+        val
+      );
+      const { status, data, statusText } = res;
+      if (status === 200) {
+        setRows(data?.result);
+      } else {
+        setIsNoData(true);
+        setRows([]);
+        AlertWarning("", statusText.toString());
+      }
+      setFetching(false);
+    } catch (e: any) {
+      setRows([]);
+      setFetching(false);
+      if (e?.response?.status === 404 || e?.response?.status === 500) {
+        setIsNoData(true);
+        AlertWarning("", `ไม่พบข้อมูล`);
+      } else if (e?.response?.status === 504 || e?.code === "ERR_NETWORK") {
+        AlertWarning(
+          "แจ้งเตือน!!!",
+          "เนื่องจากเงื่อนไขที่เลือกมีปริมาณข้อมูลจำนวนมาก กรุณาระบุช่วงเวลาให้น้อยลง"
+        );
+      } else {
+        AlertWarning("เกิดข้อผิดพลาด", e.toString());
+      }
+    }
+  };
+
+  const handleExport = async (val: IFilterPayload, exportType?: string) => {
+    if (exportType === "pdf") {
+      await exportPdf(val);
+    } else {
+      await exportXLSX(val);
+    }
+  };
+
+  const exportXLSX = async (val: IFilterPayload) => {
+      setFetchingBase64(true);
+      await exportExcel(val, 'driverlicense');
+      setFetchingBase64(false);
+  };
+
+  const exportPdf = async (val: IFilterPayload) => {
+      setFetchingBase64(true);
+      await exportPDF(val, 'driverlicense');
+      setFetchingBase64(false);
+  };
+
+  return (
+    <>
+      <Label text={t("report-swiping-driver-license-title")} type="header" />
+      <Divider className="mt-2 mb-4"></Divider>
+      <FilterReport
+        eventId="driverlicense"
+        isFetchingData={fetching}
+        isFetchingBase64={fetchingBase64}
+        filterInput={["empty", "customer", "date", "vehicle", "fleet"]}
+        onSearchClicked={search}
+        onExportClicked={handleExport}
+        dataLength={rows?.length}
+      ></FilterReport>
+      {fetching ? (
+        <div style={{ height: "80vh", marginTop: "-10vh" }}>
+          <Skeleton width="100%" height="100%" />
+        </div>
+      ) : rows?.length ? (
+        <TableContainer
+          component={Paper}
+          sx={{ maxHeight: "50vh", height: "50vh", overflow: "auto", mt: 4 }}
+        >
+          <Table sx={{ minWidth: 650 }} stickyHeader aria-label="sticky table">
+            <TableHead
+              sx={{
+                ".MuiTableCell-head": {
+                  backgroundColor: "#F0F0F0",
+                  color: "black",
+                },
+              }}
+            >
+              <TableRow>
+                <TableCell>{t("licensePlate")}</TableCell>
+                <TableCell align="center">{t("report-date-time")}</TableCell>
+                <TableCell align="center">{t("report-driver-type")}</TableCell>
+                <TableCell align="center">{t("report-driver-no")}</TableCell>
+                <TableCell align="center">
+                  {t("report-driver-status")}
+                </TableCell>
+                <TableCell align="center">{t("driver-name")}</TableCell>
+                <TableCell align="center">{t("report-lat")}</TableCell>
+                <TableCell align="center">{t("report-lon")}</TableCell>
+                <TableCell align="center">{t("place")}</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {rows && rows?.length ? (
+                rows.map((row: any, index: number) => (
+                  <TableRow
+                    key={index}
+                    sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
+                  >
+                    <TableCell component="th" scope="row">
+                      {row?.registration}
+                    </TableCell>
+                    <TableCell align="center">
+                      {row?.timestamp ? formatDateTime2(row?.timestamp) : "-"}
+                    </TableCell>
+                    <TableCell align="center">{row?.driverType}</TableCell>
+                    <TableCell align="center">
+                      {row?.driverCardNumber}
+                    </TableCell>
+                    <TableCell align="center">{row?.evtDesc}</TableCell>
+                    <TableCell align="center">{row?.driver}</TableCell>
+                    <TableCell align="center">
+                      {row?.lat ? forceDecimalPoints(row?.lat) : "-"}
+                    </TableCell>
+                    <TableCell align="center">
+                      {row?.lon ? forceDecimalPoints(row?.lon) : "-"}
+                    </TableCell>
+                    <TableCell align="left">{row?.location}</TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <></>
+              )}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      ) : (
+        <></>
+      )}
+      {isNoData ? <div className="ml-4 mt-10">ไม่พบข้อมูล</div> : <></>}
+      <TablePagination
+        component="div"
+        count={-1}
+        page={pageProp.page}
+        rowsPerPage={pageProp.size}
+        onPageChange={handleChangePage}
+        onRowsPerPageChange={handleChangeRowsPerPage}
+      />
+    </>
+  );
+}
